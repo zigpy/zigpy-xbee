@@ -19,7 +19,6 @@ class Gateway(zigpy.serial.SerialProtocol):
     XOFF = b"\x13"
 
     RESERVED = START + ESCAPE + XON + XOFF
-    THIS_ONE = True
 
     # Standard baudrates, previously sourced from the underlying serial library.
     # zigpy now uses `serialx`, which does not expose a `BAUDRATES` attribute, so

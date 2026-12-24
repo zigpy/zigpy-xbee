@@ -24,7 +24,6 @@ import zigpy.zdo.types as zdo_t
 
 import zigpy_xbee
 import zigpy_xbee.api
-import zigpy_xbee.config
 from zigpy_xbee.exceptions import InvalidCommand
 from zigpy_xbee.types import EUI64, UNKNOWN_IEEE, UNKNOWN_NWK, TXOptions, TXStatus
 
@@ -33,8 +32,6 @@ CONF_CYCLIC_SLEEP_PERIOD = 0x0300
 # end device poll timeout = 3 * SN * SP * 10ms
 CONF_POLL_TIMEOUT = 0x029B
 TIMEOUT_TX_STATUS = 120
-TIMEOUT_REPLY = 5
-TIMEOUT_REPLY_EXTENDED = 28
 
 LOGGER = logging.getLogger(__name__)
 
@@ -43,8 +40,6 @@ XBEE_ENDPOINT_ID = 0xE6
 
 class ControllerApplication(zigpy.application.ControllerApplication):
     """Implementation of Zigpy ControllerApplication for XBee devices."""
-
-    CONFIG_SCHEMA = zigpy_xbee.config.CONFIG_SCHEMA
 
     def __init__(self, config: dict[str, Any]):
         """Initialize instance."""
@@ -391,12 +386,12 @@ class ControllerApplication(zigpy.application.ControllerApplication):
         for neighbor in neighbors:
             if neighbor.relationship == zdo_t.Neighbor.Relationship.Parent:
                 device = self.get_device(ieee=ieee)
-                device.radio_details(lqi=neighbor.lqi)
+                device.lqi = neighbor.lqi
 
             elif neighbor.relationship == zdo_t.Neighbor.Relationship.Child:
                 try:
                     child_device = self.get_device(ieee=neighbor.ieee)
-                    child_device.radio_details(lqi=neighbor.lqi)
+                    child_device.lqi = neighbor.lqi
                 except KeyError:
                     LOGGER.warning("Unknown device %r", neighbor.ieee)
 
@@ -420,7 +415,7 @@ class ControllerApplication(zigpy.application.ControllerApplication):
             ):
                 device = self.get_device(ieee=ieee)
                 rssi = await self._api._at_command("DB")
-                device.radio_details(rssi=-rssi)
+                device.rssi = -rssi
                 break
 
 
