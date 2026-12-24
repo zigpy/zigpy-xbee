@@ -23,6 +23,9 @@ LOGGER = logging.getLogger(__name__)
 
 AT_COMMAND_TIMEOUT = 3
 REMOTE_AT_COMMAND_TIMEOUT = 30
+COMMAND_MODE_TIMEOUT = 2
+# The UART has to be quiet for 1s before escaping to command mode
+COMMAND_MODE_GUARD_TIME = 1.2
 
 
 # https://www.digi.com/resources/documentation/digidocs/PDFs/90000976.pdf
@@ -509,15 +512,16 @@ class XBee:
         self._uart.command_mode_send(command.encode("ascii"))
 
         try:
-            res = await asyncio.wait_for(self._cmd_mode_future, timeout=2)
-            return res
+            return await asyncio.wait_for(
+                self._cmd_mode_future, timeout=COMMAND_MODE_TIMEOUT
+            )
         except TimeoutError:
             LOGGER.debug("Command mode no response to AT '%s' command", command)
             return None
 
     async def enter_at_command_mode(self):
         """Enter command mode."""
-        await asyncio.sleep(1.2)  # keep UART quiet for 1s before escaping
+        await asyncio.sleep(COMMAND_MODE_GUARD_TIME)
         return await self.command_mode_at_cmd("+++")
 
     async def api_mode_at_commands(self, baudrate):
