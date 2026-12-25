@@ -73,8 +73,6 @@ def network_info(node_info):
 def app(monkeypatch):
     """Sample ControllerApplication fixture."""
     monkeypatch.setattr(application, "TIMEOUT_TX_STATUS", 0.1)
-    monkeypatch.setattr(application, "TIMEOUT_REPLY", 0.1)
-    monkeypatch.setattr(application, "TIMEOUT_REPLY_EXTENDED", 0.1)
     app = application.ControllerApplication(APP_CONFIG)
     api = XBee(APP_CONFIG[config.CONF_DEVICE])
     monkeypatch.setattr(api, "_command", mock.AsyncMock())
@@ -784,9 +782,7 @@ async def test_energy_scan_legacy_module(app):
 def test_neighbors_updated(app, device):
     """Test LQI from neighbour scan."""
     router = device(ieee=b"\x01\x02\x03\x04\x05\x06\x07\x08")
-    router.radio_details = mock.MagicMock()
     end_device = device(ieee=b"\x08\x07\x06\x05\x04\x03\x02\x01")
-    end_device.radio_details = mock.MagicMock()
 
     app.devices[router.ieee] = router
     app.devices[end_device.ieee] = end_device
@@ -838,8 +834,8 @@ def test_neighbors_updated(app, device):
 
     app.neighbors_updated(router.ieee, neighbors)
 
-    router.radio_details.assert_called_once_with(lqi=128)
-    end_device.radio_details.assert_called_once_with(lqi=100)
+    assert router.lqi == 128
+    assert end_device.lqi == 100
 
 
 def test_routes_updated_schedule(app):
@@ -861,9 +857,7 @@ async def test_routes_updated(app, device):
     app._api._at_command = mock.AsyncMock(return_value=rssi)
 
     router1 = device(ieee=b"\x01\x02\x03\x04\x05\x06\x07\x08")
-    router1.radio_details = mock.MagicMock()
     router2 = device(ieee=b"\x08\x07\x06\x05\x04\x03\x02\x01")
-    router2.radio_details = mock.MagicMock()
 
     app.devices[router1.ieee] = router1
     app.devices[router2.ieee] = router2
@@ -893,10 +887,10 @@ async def test_routes_updated(app, device):
 
     await app._routes_updated(router1.ieee, routes)
 
-    router1.radio_details.assert_called_once_with(rssi=-80)
-    assert router2.radio_details.call_count == 0
+    assert router1.rssi == -80
+    assert router2.rssi is None
 
-    router1.radio_details.reset_mock()
+    router1.rssi = None
 
     routes = [
         zdo_t.Route(
@@ -911,7 +905,7 @@ async def test_routes_updated(app, device):
     ]
     await app._routes_updated(router2.ieee, routes)
 
-    assert router1.radio_details.call_count == 0
-    assert router2.radio_details.call_count == 0
+    assert router1.rssi is None
+    assert router2.rssi is None
 
     app._api._at_command.assert_awaited_once_with("DB")
