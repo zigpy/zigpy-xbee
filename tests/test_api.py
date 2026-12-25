@@ -60,6 +60,19 @@ async def test_connect_initial_timeout_failure():
     assert mock_connect.return_value.disconnect.mock_calls == [mock.call()]
 
 
+async def test_connect_cancelled():
+    """Test the port is closed when connecting is cancelled."""
+    api = xbee_api.XBee(DEVICE_CONFIG)
+    api._at_command = mock.AsyncMock(side_effect=asyncio.CancelledError)
+
+    with mock.patch("zigpy_xbee.uart.connect") as mock_connect:
+        with pytest.raises(asyncio.CancelledError):
+            await api.connect()
+
+    assert mock_connect.return_value.disconnect.mock_calls == [mock.call()]
+    assert api._uart is None
+
+
 async def test_disconnect(api):
     """Test connection close."""
     uart = api._uart
