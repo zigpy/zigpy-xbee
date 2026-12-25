@@ -336,7 +336,14 @@ def test_receive_explicit_rx_frame(api):
     )
 
 
-async def test_send_explicit_tx_frame(api):
+@pytest.mark.parametrize(
+    "status_hex, status_fields",
+    [
+        ("8B 01 7D84 02 00 01", (0x01, 0x7D84, 2, 0x00, 0x01)),
+        ("8B 01 FFFD 04 25 02", (0x01, 0xFFFD, 4, 0x25, 0x02)),
+    ],
+)
+async def test_send_explicit_tx_frame(api, status_hex, status_fields):
     """Test an explicit TX frame and its status, based on the Digi documentation."""
     fut = api.tx_explicit(
         xbee_t.EUI64.convert("00:13:a2:00:40:52:2b:aa"),
@@ -353,8 +360,20 @@ async def test_send_explicit_tx_frame(api):
         bytes.fromhex("11 01 0013A20040522BAA 7D84 A0 A1 1554 C105 00 40 547844617461")
     )
 
-    api.frame_received(bytes.fromhex("8B 01 7D84 02 00 01"))
-    assert await fut == xbee_t.TXStatus.SUCCESS
+    with mock.patch.object(
+        api, "_handle_tx_status", wraps=api._handle_tx_status
+    ) as handler:
+        api.frame_received(bytes.fromhex(status_hex))
+
+    # Frame ID, NWK, retry count, delivery status, discovery status
+    handler.assert_called_once_with(*status_fields)
+
+    assert fut.done()
+    if status_fields[3] == xbee_t.TXStatus.SUCCESS:
+        assert fut.result() == xbee_t.TXStatus.SUCCESS
+    else:
+        with pytest.raises(zigpy.exceptions.DeliveryError, match="ROUTE_NOT_FOUND"):
+            fut.result()
 
 
 @pytest.mark.parametrize(
@@ -388,6 +407,41 @@ async def test_at_command_frames(
 
     api.frame_received(bytes.fromhex(response_hex))
     assert await task == expected
+
+
+async def test_remote_at_command_frames(api):
+    """Test a remote AT command and its response, based on the Digi documentation."""
+    ieee = t.EUI64.convert("00:13:a2:00:12:34:56:78")
+    task = asyncio.create_task(api._remote_at_command(ieee, 0x127E, 0x02, "TP"))
+    await asyncio.sleep(0)
+    api._uart.send.assert_called_once_with(
+        bytes.fromhex("17 01 0013A20012345678 127E 02 5450")
+    )
+
+    with mock.patch.object(
+        api, "_handle_remote_at_response", wraps=api._handle_remote_at_response
+    ) as handler:
+        api.frame_received(bytes.fromhex("97 01 0013A20012345678 127E 5450 00 0017"))
+
+    handler.assert_called_once_with(0x01, ieee, 0x127E, b"TP", 0x00, b"\x00\x17")
+    assert await task == 0x0017
+
+
+async def test_register_joining_device_frames(api):
+    """Test registering a device and the status, based on the Digi documentation."""
+    fut = api.register_joining_device(
+        t.EUI64.convert("00:13:a2:00:12:34:56:78"),
+        0xFFFE,  # reserved
+        0x01,  # key type: install code
+        t.KeyData(b"0123456789ABCDEF"),
+    )
+    api._uart.send.assert_called_once_with(
+        bytes.fromhex("24 01 0013A20012345678 FFFE 01") + b"0123456789ABCDEF"
+    )
+
+    api.frame_received(bytes.fromhex("A4 01 00"))
+    assert fut.done()
+    assert fut.result() == xbee_t.RegistrationStatus.SUCCESS
 
 
 def _handle_at_response(api, tsn, status, at_response=b""):
