@@ -32,6 +32,7 @@ CONF_CYCLIC_SLEEP_PERIOD = 0x0300
 # end device poll timeout = 3 * SN * SP * 10ms
 CONF_POLL_TIMEOUT = 0x029B
 TIMEOUT_TX_STATUS = 120
+ASSOCIATION_STATE_POLL_INTERVAL = 0.2
 
 LOGGER = logging.getLogger(__name__)
 
@@ -242,7 +243,7 @@ class ControllerApplication(zigpy.application.ControllerApplication):
         state = await self._api._at_command("AI")
         while state == 0xFF:
             LOGGER.debug("Waiting for radio startup...")
-            await asyncio.sleep(0.2)
+            await asyncio.sleep(ASSOCIATION_STATE_POLL_INTERVAL)
             state = await self._api._at_command("AI")
         return state
 

@@ -73,6 +73,7 @@ def network_info(node_info):
 def app(monkeypatch):
     """Sample ControllerApplication fixture."""
     monkeypatch.setattr(application, "TIMEOUT_TX_STATUS", 0.1)
+    monkeypatch.setattr(application, "ASSOCIATION_STATE_POLL_INTERVAL", 0)
     app = application.ControllerApplication(APP_CONFIG)
     api = XBee(APP_CONFIG[config.CONF_DEVICE])
     monkeypatch.setattr(api, "_command", mock.AsyncMock())
