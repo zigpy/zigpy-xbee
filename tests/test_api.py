@@ -353,7 +353,7 @@ async def test_send_explicit_tx_frame(api):
         bytes.fromhex("11 01 0013A20040522BAA 7D84 A0 A1 1554 C105 00 40 547844617461")
     )
 
-    api.frame_received(bytes.fromhex("8B 01 7D84 00 00 01"))
+    api.frame_received(bytes.fromhex("8B 01 7D84 02 00 01"))
     assert await fut == xbee_t.TXStatus.SUCCESS
 
 
