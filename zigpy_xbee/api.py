@@ -421,7 +421,6 @@ class XBee:
 
     def _handle_modem_status(self, status):
         LOGGER.debug("Handle modem status frame: %s", status)
-        status = status
         if status == xbee_t.ModemStatus.COORDINATOR_STARTED:
             self.coordinator_started_event.set()
         elif status in (
