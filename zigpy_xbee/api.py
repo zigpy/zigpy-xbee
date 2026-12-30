@@ -316,7 +316,7 @@ class XBee:
             except TimeoutError as exc:
                 if not await self.init_api_mode():
                     raise APIException("Failed to configure XBee for API mode") from exc
-        except Exception:
+        except (Exception, asyncio.CancelledError):
             await self.disconnect()
             raise
 
