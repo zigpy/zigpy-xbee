@@ -19,7 +19,7 @@ Zigbee Home Automation integration with **[zigpy](https://github.com/zigpy/zigpy
 
 ## Compatible hardware
 
-zigpy works with separate radio libraries which can each interface with multiple USB and GPIO radio hardware adapters/modules over different native UART serial protocols. Such radio libraries includes **[zigpy-xbee](https://github.com/zigpy/zigpy-xbee)** (which communicates with XBee based Zigbee radios), **[bellows](https://github.com/zigpy/bellows)** (which communicates with EZSP/EmberZNet based radios), and as **[zigpy-deconz](https://github.com/zigpy/zigpy-deconz)** for deCONZ serial protocol (for communicating with ConBee and RaspBee USB and GPIO radios from Dresden-Elektronik). There are also an experimental radio library called **[zigpy-zigate](https://github.com/doudz/zigpy-zigate)** for communicating with ZiGate based radios.
+zigpy works with separate radio libraries which can each interface with multiple USB and GPIO radio hardware adapters/modules over different native UART serial protocols. Such radio libraries includes **[zigpy-xbee](https://github.com/zigpy/zigpy-xbee)** (which communicates with XBee based Zigbee radios), **[bellows](https://github.com/zigpy/bellows)** (which communicates with EZSP/EmberZNet based radios), and as **[zigpy-deconz](https://github.com/zigpy/zigpy-deconz)** for deCONZ serial protocol (for communicating with ConBee and RaspBee USB and GPIO radios from Dresden-Elektronik). There are also an experimental radio library called **[zigpy-zigate](https://github.com/zigpy/zigpy-zigate)** for communicating with ZiGate based radios.
 
 ### Known working XBee based Zigbee radio modules for Zigpy
 
@@ -38,25 +38,7 @@ enable the API communication mode -- `ATAP2`, set baudrate to 57600 -- `ATBD6`, 
 
 # Testing new releases
 
-Testing a new release of the zigpy-xbee library before it is released in Home Assistant.
-
-If you are using Supervised Home Assistant (formerly known as the Hassio/Hass.io distro):
-- Add https://github.com/home-assistant/hassio-addons-development as "add-on" repository
-- Install "Custom deps deployment" addon
-- Update config like: 
-  ```
-  pypi:
-    - zigpy-xbee==0.12.0
-  apk: []
-  ```
-  where 0.12.0 is the new version
-- Start the addon
-
-If you are instead using some custom python installation of Home Assistant then do this:
-- Activate your python virtual env
-- Update package with ``pip``
-  ```
-  pip install zigpy-xbee==0.12.0
+To test a new release of zigpy-xbee before it is part of Home Assistant, follow [the steps for zigpy](https://github.com/zigpy/zigpy/blob/dev/CONTRIBUTING.md#testing-new-releases) with a requirement for zigpy-xbee, for example `"zigpy-xbee==0.22.0"`.
 
 # Releases of zigpy-xbee via PyPI
 
@@ -71,7 +53,7 @@ Older packages of tagged versions are still available on the "zigpy-xbee-homeass
 # How to contribute
 
 If you are looking to make a contribution to this project we suggest that you follow the steps in these guides:
-- https://github.com/firstcontributions/first-contributions/blob/master/README.md
-- https://github.com/firstcontributions/first-contributions/blob/master/github-desktop-tutorial.md
+- https://github.com/firstcontributions/first-contributions
+- https://github.com/firstcontributions/first-contributions/blob/main/docs/gui-tool-tutorials/github-desktop-tutorial.md
 
 Some developers might also be interested in receiving donations in the form of hardware such as Zigbee modules or devices, and even if such donations are most often donated with no strings attached it could in many cases help the developers motivation and indirect improve the development of this project.
